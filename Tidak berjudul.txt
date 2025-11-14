@@ -1,0 +1,466 @@
+<!DOCTYPE html > <html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir PKL - SMKN 1 Plosoklaten</title>
+    <style>
+        body { font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f2f2f2;
+        }
+        .container { background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 700px;
+        margin: auto;
+        }
+        label { font-weight: bold;
+        }
+        input, select { width: 100%;
+        padding: 8px;
+        margin: 5px 0 15px;
+        }
+        .title { text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        }
+        .btn { background: #4CAF50;
+        color: white;
+        padding: 10px;
+        border: none;
+        width: 100%;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        }
+        .btn:hover { background: #45a049;
+        }
+        #hasil { margin-top: 20px;
+        white-space: pre-line;
+        font-weight: bold;
+        background: #eef;
+        padding: 15px;
+        border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">
+            Formulir Pendaftaran PKL<br>SMKN 1 Plosoklaten
+        </div>
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" id="nama">
+
+        <label for="kelas">Kelas</label>
+        <input type="text" id="kelas">
+
+        <label for="alamat">Alamat Siswa</label>
+
+        <input type="text" id="alamat"><label for="hp">No HP Siswa</label> <input type="text" id="hp">
+
+        <label for="hpAyah">No HP Wali Murid (Ayah)</label> <input type="text" id="hpAyah">
+
+        <label for="hpIbu">No HP Wali Murid (Ibu)</label> <input type="text" id="hpIbu">
+
+        <label for="jurusan">Jurusan</label> <select id="jurusan"> <option value="ATR">AGRIBISNIS TERNAK RUMINANSIA (ATR)</option> <option value="ATU">AGRIBISNIS TERNAK UNGGAS (ATU)</option> <option value="APHP">AGRIBISNIS PENGOLAHAN HASIL PERTANIAN (APHP)</option> <option value="ATPH">AGRIBISNIS TANAMAN PANGAN & HORTIKULTURA (ATPH)</option> <option value="APAT">AGRIBISNIS PERIKANAN AIR TAWAR (APAT)</option> </select>
+
+        <label for="minat">Minat & Bakat</label>
+        <select id="minat"></select>
+
+        <label id="lblPenempatan">Penempatan PKL (otomatis sesuai minat)</label>
+        <select id="penempatan"></select>
+
+        <button class="btn" id="btnGenerate">Buat Bukti Pendaftaran</button>
+
+        <div id="hasil"></div>
+
+    </div>
+    <script>
+        (function(){
+        // GET ELEMENTS
+        const namaEl = document.getElementById('nama');
+        const kelasEl = document.getElementById('kelas');
+        const jurusanEl = document.getElementById('jurusan');
+        const minatEl = document.getElementById('minat');
+        const penempatanEl = document.getElementById('penempatan');
+        const lblPenempatan = document.getElementById('lblPenempatan');
+        const hasilEl = document.getElementById('hasil');
+        const btnGenerate = document.getElementById('btnGenerate');
+
+        // DATA MINAT PER JURUSAN
+        const dataMinat = {
+            "ATR": ["Pembibitan Ternak",
+                "Penggemukan Ternak",
+                "Produksi Susu Sapi"],
+            "ATU": ["Pembibitan Ternak",
+                "Produksi Ayam Petelur",
+                "Penetasan",
+                "Pemeliharaan Unggas",
+                "Pemotongan Unggas"],
+            "APHP": [],
+            "ATPH": [],
+            "APAT": []
+        };
+
+        // DATA PENEMPATAN REAL SESUAI LIST MU
+        const dataPKL = {
+            // ATR
+            "Pembibitan Ternak": [
+                "BAROKAH FARM - Ngadiluwih Kediri",
+                "UPTPT-HMT BATU - Junrejo Kota Batu",
+                "BBPP BATU - Songgoriti Kota Batu",
+                "NGANTANG-KUD - Malang",
+                "PT SIDOAGUNG UNGGAS DJAYA - Madyopuro Malang",
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri",
+                "PT PUTRA PRIMA MANDIRI - Pare Kediri",
+                "PT SUMBER REJEKI FARM - Gurah Kediri",
+                "PT SUPER UNGGAS JAYA - Jombang",
+                "PT DINAMIKA MEGATAMA CITRA - Mojokerto"
+            ],
+            "Penggemukan Ternak": [
+                "IRFA'I GROUP - Plosoklaten Kediri",
+                "SPR NGUDI REJEKI - Ngadiluwih Kediri",
+                "SPR NGUDI RUKUN - Gondang Kediri",
+                "AMANAH FARM - Gurah Kediri",
+                "PT BUMI LINTANG JAUHAR - Puncu Kediri"
+            ],
+            "Produksi Susu Sapi": [
+                "TRISON - Ngasem Kediri",
+                "UD SULTONI - Garum Blitar"
+            ],
+
+            // ATU
+            "Produksi Ayam Petelur": [
+                "PT JATINOM INDAH FARM - Kunjang Kediri",
+                "PT SIDHOTA - Kras Kediri",
+                "PT MORODADI FARM - Srengat Blitar",
+                "PT BUKIT KAPUR - Wates Kediri",
+                "PT ALAM SUBUR - Srengat Blitar"
+            ],
+            "Penetasan": ["UPT BRANGGAHAN - Ngadiluwih Kediri"],
+            "Pemeliharaan Unggas": [
+                "PT SIDOAGUNG UNGGAS DJAYA - Malang",
+                "PT CITRA GIANDRA - Brebes",
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri"
+            ],
+            "Pemotongan Unggas": [
+                "PT DINAMIKA MEGATAMA CITRA - Mojokerto"
+            ],
+            "Pembibitan Ternak": [// ATU juga punya pembibitan
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri",
+                "PT SUMBER REJEKI FARM - Gurah Kediri"
+            ]
+        };
+
+        // fungsi bantu: pilih random dari array
+        function randomFrom(arr) {
+            if (!arr || arr.length === 0) return null;
+            return arr[Math.floor(Math.random()*arr.length)];
+        }
+
+        // UPDATE MINAT SAAT PILIH JURUSAN
+        function updateMinat() {
+            const jur = jurusanEl.value;
+            const list = dataMinat[jur] || [];
+            minatEl.innerHTML = '';
+            if (list.length === 0) {
+                minatEl.disabled = true;
+                lblPenempatan.style.display = 'none';
+                penempatanEl.style.display = 'none';
+                penempatanEl.innerHTML = '';
+                minatEl.innerHTML = '<option value="">(Tidak ada minat untuk jurusan ini)</option>';
+                return;
+            }
+            minatEl.disabled = false;
+            lblPenempatan.style.display = 'block';
+            penempatanEl.style.display = 'block';
+            list.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m; opt.textContent = m; minatEl.appendChild(opt);
+            });
+            updatePenempatan();
+        }
+
+        // UPDATE PENEMPATAN (random 1) berdasarkan minat
+        function updatePenempatan() {
+            const min = minatEl.value;
+            const list = dataPKL[min] || [];
+            penempatanEl.innerHTML = '';
+            const pick = randomFrom(list);
+            if (pick) {
+                const o = document.createElement('option'); o.textContent = pick; o.value = pick; penempatanEl.appendChild(o);
+            } else {
+                const o = document.createElement('option'); o.textContent = '(Tidak tersedia penempatan)'; o.value = ''; penempatanEl.appendChild(o);
+            }
+        }
+
+        // EVENT LISTENERS
+        jurusanEl.addEventListener('change', updateMinat);
+        minatEl.addEventListener('change', updatePenempatan);
+        btnGenerate.addEventListener('click', function() {
+            const nama = namaEl.value.trim();
+            const kelas = kelasEl.value.trim();
+            const jurText = jurusanEl.options[jurusanEl.selectedIndex].text;
+            const minText = minatEl.value || '-';
+            const tempat = penempatanEl.value || '(Tidak ada)';
+
+            const out = `BUKTI PENDAFTARAN PKL (SISWA)
+            Nama: ${nama}
+            Kelas: ${kelas}
+            Jurusan: ${jurText}
+            Minat & Bakat: ${minText}
+            Penempatan PKL (random): ${tempat}
+
+            ---
+            BUKTI PENDAFTARAN PKL (JURUSAN)
+            Nama: ${nama}
+            Kelas: ${kelas}
+            Jurusan: ${jurText}
+            Minat & Bakat: ${minText}
+            Penempatan PKL (random): ${tempat}`;
+
+            hasilEl.innerHTML = `<div style="background:#cce5ff;padding:15px;border-radius:8px;margin-bottom:20px;color:#003366;font-weight:bold;">BUKTI PENDAFTARAN PKL (SISWA)<br>Nama: ${nama}<br>Kelas: ${kelas}<br>Jurusan: ${jurText}<br>Minat & Bakat: ${minText}<br>Penempatan PKL (random): ${tempat}</div>
+            <div style="background:#ffcccc;padding:15px;border-radius:8px;color:#660000;font-weight:bold;">BUKTI PENDAFTARAN PKL (JURUSAN)<br>Nama: ${nama}<br>Kelas: ${kelas}<br>Jurusan: ${jurText}<br>Minat & Bakat: ${minText}<br>Penempatan PKL (random): ${tempat}</div>`;
+        });
+
+        // initial
+        updateMinat();
+        })();
+    </script>
+</body>
+</html>
+<!DOCTYPE html><html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir PKL - SMKN 1 Plosoklaten</title>
+    <style>
+        body { font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f2f2f2;
+        }
+        .container { background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 700px;
+        margin: auto;
+        }
+        label { font-weight: bold;
+        }
+        input, select { width: 100%;
+        padding: 8px;
+        margin: 5px 0 15px;
+        }
+        .title { text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        }
+        .btn { background: #4CAF50;
+        color: white;
+        padding: 10px;
+        border: none;
+        width: 100%;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        }
+        .btn:hover { background: #45a049;
+        }
+        #hasil { margin-top: 20px;
+        white-space: pre-line;
+        font-weight: bold;
+        background: #eef;
+        padding: 15px;
+        border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">
+            Formulir Pendaftaran PKL<br>SMKN 1 Plosoklaten
+        </div>
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" id="nama">
+
+        <label for="kelas">Kelas</label>
+        <input type="text" id="kelas">
+
+        <label for="alamat">Alamat Siswa</label>
+
+        <input type="text" id="alamat"><label for="hp">No HP Siswa</label> <input type="text" id="hp">
+
+        <label for="hpAyah">No HP Wali Murid (Ayah)</label> <input type="text" id="hpAyah">
+
+        <label for="hpIbu">No HP Wali Murid (Ibu)</label> <input type="text" id="hpIbu">
+
+        <label for="jurusan">Jurusan</label> <select id="jurusan"> <option value="ATR">AGRIBISNIS TERNAK RUMINANSIA (ATR)</option> <option value="ATU">AGRIBISNIS TERNAK UNGGAS (ATU)</option> <option value="APHP">AGRIBISNIS PENGOLAHAN HASIL PERTANIAN (APHP)</option> <option value="ATPH">AGRIBISNIS TANAMAN PANGAN & HORTIKULTURA (ATPH)</option> <option value="APAT">AGRIBISNIS PERIKANAN AIR TAWAR (APAT)</option> </select>
+
+        <label for="minat">Minat & Bakat</label>
+        <select id="minat"></select>
+
+        <label id="lblPenempatan">Penempatan PKL (otomatis sesuai minat)</label>
+        <select id="penempatan"></select>
+
+        <button class="btn" id="btnGenerate">Buat Bukti Pendaftaran</button>
+
+        <div id="hasil"></div>
+
+    </div>
+    <script>
+        (function(){
+        // GET ELEMENTS
+        const namaEl = document.getElementById('nama');
+        const kelasEl = document.getElementById('kelas');
+        const jurusanEl = document.getElementById('jurusan');
+        const minatEl = document.getElementById('minat');
+        const penempatanEl = document.getElementById('penempatan');
+        const lblPenempatan = document.getElementById('lblPenempatan');
+        const hasilEl = document.getElementById('hasil');
+        const btnGenerate = document.getElementById('btnGenerate');
+
+        // DATA MINAT PER JURUSAN
+        const dataMinat = {
+            "ATR": ["Pembibitan Ternak",
+                "Penggemukan Ternak",
+                "Produksi Susu Sapi"],
+            "ATU": ["Pembibitan Ternak",
+                "Produksi Ayam Petelur",
+                "Penetasan",
+                "Pemeliharaan Unggas",
+                "Pemotongan Unggas"],
+            "APHP": [],
+            "ATPH": [],
+            "APAT": []
+        };
+
+        // DATA PENEMPATAN REAL SESUAI LIST MU
+        const dataPKL = {
+            // ATR
+            "Pembibitan Ternak": [
+                "BAROKAH FARM - Ngadiluwih Kediri",
+                "UPTPT-HMT BATU - Junrejo Kota Batu",
+                "BBPP BATU - Songgoriti Kota Batu",
+                "NGANTANG-KUD - Malang",
+                "PT SIDOAGUNG UNGGAS DJAYA - Madyopuro Malang",
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri",
+                "PT PUTRA PRIMA MANDIRI - Pare Kediri",
+                "PT SUMBER REJEKI FARM - Gurah Kediri",
+                "PT SUPER UNGGAS JAYA - Jombang",
+                "PT DINAMIKA MEGATAMA CITRA - Mojokerto"
+            ],
+            "Penggemukan Ternak": [
+                "IRFA'I GROUP - Plosoklaten Kediri",
+                "SPR NGUDI REJEKI - Ngadiluwih Kediri",
+                "SPR NGUDI RUKUN - Gondang Kediri",
+                "AMANAH FARM - Gurah Kediri",
+                "PT BUMI LINTANG JAUHAR - Puncu Kediri"
+            ],
+            "Produksi Susu Sapi": [
+                "TRISON - Ngasem Kediri",
+                "UD SULTONI - Garum Blitar"
+            ],
+
+            // ATU
+            "Produksi Ayam Petelur": [
+                "PT JATINOM INDAH FARM - Kunjang Kediri",
+                "PT SIDHOTA - Kras Kediri",
+                "PT MORODADI FARM - Srengat Blitar",
+                "PT BUKIT KAPUR - Wates Kediri",
+                "PT ALAM SUBUR - Srengat Blitar"
+            ],
+            "Penetasan": ["UPT BRANGGAHAN - Ngadiluwih Kediri"],
+            "Pemeliharaan Unggas": [
+                "PT SIDOAGUNG UNGGAS DJAYA - Malang",
+                "PT CITRA GIANDRA - Brebes",
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri"
+            ],
+            "Pemotongan Unggas": [
+                "PT DINAMIKA MEGATAMA CITRA - Mojokerto"
+            ],
+            "Pembibitan Ternak": [// ATU juga punya pembibitan
+                "PT CIPTA TERANG UNGGUL - Kandangan Kediri",
+                "PT SUMBER REJEKI FARM - Gurah Kediri"
+            ]
+        };
+
+        // fungsi bantu: pilih random dari array
+        function randomFrom(arr) {
+            if (!arr || arr.length === 0) return null;
+            return arr[Math.floor(Math.random()*arr.length)];
+        }
+
+        // UPDATE MINAT SAAT PILIH JURUSAN
+        function updateMinat() {
+            const jur = jurusanEl.value;
+            const list = dataMinat[jur] || [];
+            minatEl.innerHTML = '';
+            if (list.length === 0) {
+                minatEl.disabled = true;
+                lblPenempatan.style.display = 'none';
+                penempatanEl.style.display = 'none';
+                penempatanEl.innerHTML = '';
+                minatEl.innerHTML = '<option value="">(Tidak ada minat untuk jurusan ini)</option>';
+                return;
+            }
+            minatEl.disabled = false;
+            lblPenempatan.style.display = 'block';
+            penempatanEl.style.display = 'block';
+            list.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m; opt.textContent = m; minatEl.appendChild(opt);
+            });
+            updatePenempatan();
+        }
+
+        // UPDATE PENEMPATAN (random 1) berdasarkan minat
+        function updatePenempatan() {
+            const min = minatEl.value;
+            const list = dataPKL[min] || [];
+            penempatanEl.innerHTML = '';
+            const pick = randomFrom(list);
+            if (pick) {
+                const o = document.createElement('option'); o.textContent = pick; o.value = pick; penempatanEl.appendChild(o);
+            } else {
+                const o = document.createElement('option'); o.textContent = '(Tidak tersedia penempatan)'; o.value = ''; penempatanEl.appendChild(o);
+            }
+        }
+
+        // EVENT LISTENERS
+        jurusanEl.addEventListener('change', updateMinat);
+        minatEl.addEventListener('change', updatePenempatan);
+        btnGenerate.addEventListener('click', function() {
+            const nama = namaEl.value.trim();
+            const kelas = kelasEl.value.trim();
+            const jurText = jurusanEl.options[jurusanEl.selectedIndex].text;
+            const minText = minatEl.value || '-';
+            const tempat = penempatanEl.value || '(Tidak ada)';
+
+            const out = `BUKTI PENDAFTARAN PKL (SISWA)
+            Nama: ${nama}
+            Kelas: ${kelas}
+            Jurusan: ${jurText}
+            Minat & Bakat: ${minText}
+            Penempatan PKL (random): ${tempat}
+
+            ---
+            BUKTI PENDAFTARAN PKL (JURUSAN)
+            Nama: ${nama}
+            Kelas: ${kelas}
+            Jurusan: ${jurText}
+            Minat & Bakat: ${minText}
+            Penempatan PKL (random): ${tempat}`;
+
+            hasilEl.innerHTML = `<div style="background:#cce5ff;padding:15px;border-radius:8px;margin-bottom:20px;color:#003366;font-weight:bold;">BUKTI PENDAFTARAN PKL (SISWA)<br>Nama: ${nama}<br>Kelas: ${kelas}<br>Jurusan: ${jurText}<br>Minat & Bakat: ${minText}<br>Penempatan PKL (random): ${tempat}</div>
+            <div style="background:#ffcccc;padding:15px;border-radius:8px;color:#660000;font-weight:bold;">BUKTI PENDAFTARAN PKL (JURUSAN)<br>Nama: ${nama}<br>Kelas: ${kelas}<br>Jurusan: ${jurText}<br>Minat & Bakat: ${minText}<br>Penempatan PKL (random): ${tempat}</div>`;
+        });
+
+        // initial
+        updateMinat();
+        })();
+    </script>
+</body>
+</html>
